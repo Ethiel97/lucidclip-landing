@@ -2,7 +2,7 @@ import {Polar} from "@polar-sh/sdk";
 import {validateEvent} from "@polar-sh/sdk/webhooks";
 import {createError, getHeaders, H3Event, readRawBody,} from "h3";
 import type {SupabaseClient} from "@supabase/supabase-js";
-import {serverSupabaseClient, serverSupabaseServiceRole,} from "#supabase/server";
+import {serverSupabaseServiceRole} from "#supabase/server";
 
 import type {CheckoutAdapter} from "~/server/features/checkout";
 import type {WebhookAdapter} from "~/server/utils/webhook";
@@ -65,7 +65,8 @@ export class PolarCheckoutAdapter
         metadata: payload.metadata,
       });
 
-      const supabase = await serverSupabaseClient(event);
+      // Server-side write, same client as the webhook handler.
+      const supabase = serverSupabaseServiceRole(event);
 
       //@ts-ignore - Supabase types are outdated and don't recognize upsert with onConflict
       const {error} = await supabase.from("checkout_sessions").upsert(
