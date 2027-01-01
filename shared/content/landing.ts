@@ -414,18 +414,13 @@ export const landingContent: LandingContent = {
         description: 'Stop saving for 15 minutes or an hour. It resumes by itself.'
       },
       {
-        icon: 'i-lucide-hourglass',
-        title: 'Time Left',
-        description: 'See when each clip will be deleted.'
-      },
-      {
         icon: 'i-lucide-sparkles',
         title: 'Clipboard AI (Pro)',
         description: 'Explain, summarize, translate.'
       },
       {
         icon: 'i-lucide-cloud',
-        title: 'Sync (Pro)',
+        title: 'Sync (Pro, soon)',
         description: 'Your clips on every device, if you want.'
       },
       {
@@ -563,11 +558,12 @@ export const landingContent: LandingContent = {
             'Unlimited history',
             'Retention control',
             'App exclusions',
-            'Pinned clips and tags',
+            'Pinned clips',
             'Advanced search',
             'AI: explain, summarize, translate',
-            'Sync across devices',
-            'Automation rules'
+            'Sync across devices (soon)',
+            'Tags (soon)',
+            'Automation rules (soon)'
           ],
           badge: 'Most popular',
           cta: {
@@ -586,11 +582,12 @@ export const landingContent: LandingContent = {
             'Unlimited history',
             'Retention control',
             'App exclusions',
-            'Pinned clips and tags',
+            'Pinned clips',
             'Advanced search',
             'AI: explain, summarize, translate',
-            'Sync across devices',
-            'Automation rules'
+            'Sync across devices (soon)',
+            'Tags (soon)',
+            'Automation rules (soon)'
           ],
           cta: {
             label: 'Download LucidClip',
@@ -750,14 +747,6 @@ export const landingContent: LandingContent = {
         values: ['yes', 'no', 'no']
       },
       {
-        title: 'Time left on each clip',
-        values: ['yes', 'no', 'no']
-      },
-      {
-        title: 'Undo after deleting',
-        values: ['yes', 'no', 'no']
-      },
-      {
         title: 'Code snippet detection',
         values: ['yes', 'no', 'no']
       }
@@ -789,8 +778,8 @@ export const landingContent: LandingContent = {
         },
         {
           icon: 'i-lucide-cloud',
-          title: 'Optional sync',
-          description: 'Nothing syncs across devices unless you turn it on.'
+          title: 'Optional sync (soon)',
+          description: 'Nothing will sync across devices unless you turn it on.'
         }
       ]
     },
