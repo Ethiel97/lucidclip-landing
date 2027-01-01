@@ -1,43 +1,30 @@
-<script setup>
-useHead({
-  meta: [
-    {name: 'viewport', content: 'width=device-width, initial-scale=1'}
-  ],
-  link: [
-    {rel: 'icon', href: '/favicon.ico'}
-  ],
-  htmlAttrs: {
-    lang: 'en'
-  }
-})
-
+<script setup lang="ts">
 const title = 'LucidClip — Privacy-First Clipboard Manager'
 const description = 'LucidClip is a native clipboard manager designed for developers and power users who care about privacy, speed, and reliability.'
+const ogImage = 'https://lucidclip.app/images/og-image.png'
+
+// The titles already name LucidClip: the SEO module must not add it again.
+useHead({titleTemplate: '%s'})
 
 useSeoMeta({
   title,
   description,
   ogTitle: title,
   ogDescription: description,
-  ogImage: 'https://lucidclip.app/images/og-image.png',
-  ogImageUrl: 'https://lucidclip.app/images/og-image.png',
-  ogImageSecureUrl: 'https://lucidclip.app/images/og-image.png',
+  ogImage,
   ogType: 'website',
-  ogUrl: 'https://lucidclip.app',
+  ogSiteName: 'LucidClip',
   twitterTitle: title,
   twitterDescription: description,
   twitterSite: '@lucidclipapp',
   twitterCreator: '@lucidclipapp',
-  ogSiteName: 'LucidClip',
-  twitterImage: 'https://lucidclip.app/images/og-image.png',
-  twitterCard: 'summary_large_image',
+  twitterImage: ogImage,
+  twitterCard: 'summary_large_image'
 })
 </script>
 
 <template>
-  <UApp>
-    <NuxtLayout>
-      <NuxtPage/>
-    </NuxtLayout>
-  </UApp>
+  <NuxtLayout>
+    <NuxtPage/>
+  </NuxtLayout>
 </template>

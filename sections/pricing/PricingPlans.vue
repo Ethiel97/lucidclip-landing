@@ -1,96 +1,70 @@
 <script setup lang="ts">
 import type {PricingPlan} from '#shared/content/landing'
 import {landingContent} from '#shared/content/landing'
-import {useScrollToSection} from '#shared/composables/useScrollToSection'
-import PricingPlanCard from '~/sections/pricing/PricingPlanCard.vue'
 
-const {pricing} = landingContent
-const {scrollToSection} = useScrollToSection()
-const billingCycle = ref<'monthly' | 'annual'>('monthly')
+const {plans} = landingContent.pricing
+const annual = ref(false)
 
-const plansByName = computed(() => {
-  const map = new Map<string, PricingPlan>()
-  pricing.plans.items.forEach((plan) => map.set(plan.name, plan))
-  return map
-})
-
-const visiblePlans = computed<PricingPlan[]>(() => {
-  const free = plansByName.value.get('Free')
-  const proMonthly = plansByName.value.get('Pro')
-  const proAnnual = plansByName.value.get('Pro Annual')
-  const lifetime = plansByName.value.get('Lifetime')
-
-  const pro = billingCycle.value === 'annual' ? proAnnual : proMonthly
-
-  return [free, pro, lifetime].filter((plan): plan is PricingPlan => !!plan)
-})
-
-const handleCta = async (href: string) => {
-  if (href.startsWith('#')) {
-    scrollToSection(href)
-    return
-  }
-  await navigateTo(href)
-}
+const findPlan = (name: string) => plans.items.find(plan => plan.name === name)
+const visiblePlans = computed(() =>
+  [findPlan('Free'), findPlan(annual.value ? 'Pro Annual' : 'Pro'), findPlan('Lifetime')]
+    .filter((plan): plan is PricingPlan => !!plan)
+)
+const periods = [
+  {label: 'Monthly', annual: false},
+  {label: 'Yearly (−21%)', annual: true}
+]
 </script>
 
 <template>
-  <section id="plans" class="relative border-t border-white/5 bg-bg py-20 text-text-primary sm:py-24">
-    <div class="relative mx-auto max-w-6xl px-6">
-      <SectionHeader
-        :eyebrow="pricing.plans.eyebrow"
-        :title="pricing.plans.headline"
-        :subtitle="pricing.plans.subheadline"
-      />
-
-      <!-- billing toggle -->
-      <div class="mt-8 flex justify-center">
-        <div class="flex items-center gap-1 rounded-pill border border-white/10 bg-surface/60 p-1">
-          <button
-            type="button"
-            class="rounded-pill px-5 py-2 text-sm font-medium transition-colors"
-            :class="billingCycle === 'monthly'
-              ? 'bg-primary text-text-primary'
-              : 'text-text-secondary hover:text-text-primary'"
-            @click="billingCycle = 'monthly'"
-          >
-            Monthly
-          </button>
-          <button
-            type="button"
-            class="flex items-center gap-2 rounded-pill px-5 py-2 text-sm font-medium transition-colors"
-            :class="billingCycle === 'annual'
-              ? 'bg-primary text-text-primary'
-              : 'text-text-secondary hover:text-text-primary'"
-            @click="billingCycle = 'annual'"
-          >
-            Yearly
-            <span
-              class="rounded-pill px-1.5 py-0.5 text-[10px] font-semibold"
-              :class="billingCycle === 'annual' ? 'bg-white/15 text-white' : 'bg-primary/10 text-primary'"
-            >
-              −21%
-            </span>
-          </button>
-        </div>
+  <section id="plans" class="wrap py-20 sm:py-28">
+    <div class="flex flex-wrap items-end justify-between gap-8">
+      <SectionTitle :title="plans.headline"/>
+      <div class="flex rounded-xl border border-line p-1" role="group" aria-label="Billing period">
+        <button
+          v-for="period in periods"
+          :key="period.label"
+          type="button"
+          class="min-h-11 cursor-pointer rounded-lg px-4 font-bold"
+          :class="annual === period.annual ? 'bg-ink text-white' : 'text-soft hover:text-ink'"
+          :aria-pressed="annual === period.annual"
+          @click="annual = period.annual"
+        >
+          {{ period.label }}
+        </button>
       </div>
-
-      <div
-        class="mt-10 grid gap-4 lg:grid-cols-3"
-        data-aos="fade-up"
-        data-aos-duration="600"
-      >
-        <PricingPlanCard
-          v-for="plan in visiblePlans"
-          :key="plan.name"
-          :plan="plan"
-          @cta="handleCta"
-        />
-      </div>
-
-      <p class="mt-10 text-center text-xs text-text-muted">
-        {{ pricing.plans.footnote }}
-      </p>
     </div>
+
+    <div class="mt-12 grid overflow-hidden rounded-3xl border border-line max-lg:divide-y lg:grid-cols-3 lg:divide-x divide-line">
+      <article
+        v-for="(plan, index) in visiblePlans"
+        :key="index"
+        class="flex flex-col p-7 sm:p-9"
+        :class="{'bg-tint': index === 1}"
+      >
+        <h3 class="text-xl font-bold">{{ plan.name }}</h3>
+        <p class="mt-3 flex items-baseline gap-2">
+          <span class="text-5xl font-bold tracking-tight tabular-nums">{{ plan.price }}</span>
+          <span class="text-soft">{{ plan.cadence }}</span>
+        </p>
+        <p class="mt-4 text-soft">{{ plan.description }}</p>
+        <NuxtLink :to="plan.cta.href" class="btn mt-7" :class="index === 1 ? 'btn-iris' : 'btn-outline'">
+          {{ plan.cta.label }}
+          <span class="sr-only">({{ plan.name }})</span>
+        </NuxtLink>
+        <ul class="mt-7 space-y-3">
+          <li
+            v-for="feature in plan.features"
+            :key="feature"
+            class="flex gap-3"
+            :class="{'font-bold': feature.endsWith(':')}"
+          >
+            <UIcon v-if="!feature.endsWith(':')" name="i-lucide-check" class="mt-1 size-4.5 shrink-0 text-iris"/>
+            {{ feature }}
+          </li>
+        </ul>
+      </article>
+    </div>
+    <p class="mt-6 text-soft">{{ plans.footnote }}</p>
   </section>
 </template>

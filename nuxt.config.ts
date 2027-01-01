@@ -2,9 +2,6 @@
 import {defineNuxtConfig} from 'nuxt/config'
 
 export default defineNuxtConfig({
-  aos: {
-    disable: 'mobile',
-  },
   imports: {
     dirs: [
       '~/composables/'
@@ -27,66 +24,36 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
-      //@ts-ignore
-      __dangerouslyDisableSanitizersByTagID: {
-        'linkedin-partner-id': ['innerHTML'],
-        'linkedin-insight-init': ['innerHTML'],
-        'linkedin-noscript': ['innerHTML']
-      },
-      script: [
-        {
-          src: 'https://tally.so/widgets/embed.js',
-          async: true,
-          type: 'text/javascript',
-        }
-        ,
-        {
-          id: 'linkedin-partner-id',
-          innerHTML: `_linkedin_partner_id = "8735226";
-window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
-window._linkedin_data_partner_ids.push(_linkedin_partner_id);`
-        },
-        {
-          id: 'linkedin-insight-init',
-          innerHTML: `(function(l) {
-if (!l){window.lintrk = function(a,b){window.lintrk.q.push([a,b])};
-window.lintrk.q=[]}
-var s = document.getElementsByTagName("script")[0];
-var b = document.createElement("script");
-b.type = "text/javascript";b.async = true;
-b.src = "https://snap.licdn.com/li.lms-analytics/insight.min.js";
-s.parentNode.insertBefore(b, s);})(window.lintrk);`
-        }
+      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
+      htmlAttrs: {lang: 'en'},
+      meta: [{name: 'theme-color', content: '#160f45'}],
+      link: [
+        {rel: 'preload', href: '/fonts/manrope-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: ''},
+        {rel: 'icon', href: '/favicon.ico', sizes: '48x48'},
+        {rel: 'icon', href: '/icon-192.png', type: 'image/png', sizes: '192x192'},
+        {rel: 'apple-touch-icon', href: '/apple-touch-icon.png'}
       ],
+      // The LinkedIn script itself is loaded by plugins/linkedin.client.ts.
       noscript: [
         {
-          id: 'linkedin-noscript',
           innerHTML: '<img height="1" width="1" style="display:none;" alt="" src="https://px.ads.linkedin.com/collect/?pid=8735226&fmt=gif" />'
         }
       ]
     },
   },
-  plugins: [
-    // '~/plugins/pinia.client.ts',
-    // '~/plugins/pinia-ssr-fix.server.ts'
-  ],
   modules: [
     '@nuxt/eslint',
     '@nuxt/ui',
-    '@nuxt/image',
-    '@nuxt/scripts',
-    '@pinia/nuxt',
     '@nuxtjs/seo',
-    'nuxt-aos',
     '@polar-sh/nuxt',
     '@nuxtjs/supabase'
   ],
 
   components: {
     dirs: [
-      '~/components',
-      '~/sections/'
-    ], // This is where your feature components are located
+      {path: '~/components', pathPrefix: false},
+      {path: '~/sections', pathPrefix: false}
+    ]
   },
 
   devtools: {
@@ -96,18 +63,21 @@ s.parentNode.insertBefore(b, s);})(window.lintrk);`
   css: ['~/assets/css/main.css'],
 
   ui: {
-    theme: {
-      colors: [
-        'primary', 'secondary', 'success', 'info', 'warning', 'danger', 'error', 'neutral'
-      ]
-    }
+    colorMode: false,
+    fonts: false, // Manrope is served by the site itself, see main.css
+    experimental: {componentDetection: true} // only ship the styles of the components we use
   },
 
-  fonts: {
-    families: [
-      {name: 'Inter', provider: 'google', weights: ['400', '500', '600', '700']},
-      {name: 'Geist', provider: 'google', weights: ['500', '600', '700']}
-    ]
+  icon: {
+    mode: 'svg',
+    clientBundle: {scan: true} // icons travel with the page, without a request each
+  },
+
+  // Every page writes its own title; the automatic one would replace the title of the error page.
+  seo: {fallbackTitle: false},
+
+  schemaOrg: {
+    reactive: false // written at build time, no code in the browser
   },
 
   supabase: {
@@ -119,6 +89,13 @@ s.parentNode.insertBefore(b, s);})(window.lintrk);`
 
   routeRules: {
     '/': {prerender: true}
+  },
+
+  hooks: {
+    // Supabase is only used by the checkout API. Its browser client would add weight to every page.
+    'app:resolve'(app) {
+      app.plugins = app.plugins.filter(plugin => !plugin.src.includes('@nuxtjs/supabase'))
+    }
   },
 
   runtimeConfig: {
