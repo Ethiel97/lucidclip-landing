@@ -1,111 +1,193 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
-/* LucidClip Design System (CSS-first, Tailwind v4) */
-@theme static {
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: 'Geist', 'Inter', system-ui, sans-serif;
+/* One variable file covers every weight. Manrope is the title font of the app. */
+@font-face {
+  font-family: 'Manrope';
+  src: url('/fonts/manrope-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
 
-  /* Brand (Nuxt UI expects shades for semantic colors) */
+/* Same width and height as Manrope: the text does not move when the font arrives. */
+@font-face {
+  font-family: 'Manrope Fallback';
+  src: local('Arial'), local('Roboto'), local('Liberation Sans');
+  size-adjust: 99.48%;
+  ascent-override: 107.15%;
+  descent-override: 30.16%;
+  line-gap-override: 0%;
+}
+
+/* LucidClip website. The indigo comes from the app icon, the window colours from the app itself. */
+@theme static {
+  --font-sans: 'Manrope', 'Manrope Fallback', ui-sans-serif, system-ui, sans-serif;
+
   --color-primary-50: #f5f3ff;
   --color-primary-100: #edebff;
   --color-primary-200: #c2beff;
   --color-primary-300: #9a8fff;
   --color-primary-400: #7c6fff;
-  --color-primary-500: #615fff; /* AppColors.primary */
+  --color-primary-500: #615fff;
   --color-primary-600: #4e4ccc;
   --color-primary-700: #3b3999;
   --color-primary-800: #2a286e;
   --color-primary-900: #1c1b4a;
   --color-primary-950: #11102e;
 
-  /* LucidClip surfaces */
-  --color-bg: #050509;
-  --color-sidebar: #060710;
-  --color-surface: #101118;
-  --color-surface2: #151620;
-  --color-border-subtle: #202131;
+  /* Page */
+  --color-night: #160f45;
+  --color-night-line: #3a3273;
+  --color-mist: #cfcbf2; /* text on night */
+  --color-ink: #16132e;
+  --color-soft: #565270; /* secondary text on white */
+  --color-tint: #f3f2fc;
+  --color-line: #dddaf0;
+  --color-iris: #4e4ccc; /* actions and links on white */
 
-  /* Text */
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #b4b5c4;
-  --color-text-muted: #7d7e8d;
+  /* App window */
+  --color-win: #0a0a10;
+  --color-win-row: #14151e;
+  --color-win-line: #2a2b38;
+  --color-win-edge: #6b6d80; /* edge of a field or a button */
+  --color-win-soft: #a9abbb;
 
-  /* Radius tokens */
-  --radius-card: 14px;
-  --radius-pill: 999px;
+  --shadow-window: 0 24px 60px -14px rgb(12 6 48 / 0.6);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* Map Nuxt UI semantic tokens to LucidClip */
 :root {
-  /* semantic colors (Nuxt UI uses these) */
-  --ui-primary: var(--ui-color-primary-500);
-
-  /* global radii */
-  --ui-radius: var(--radius-card);
-
-  /* backgrounds (dark-first) */
-  --ui-bg: var(--color-bg);
-  --ui-bg-elevated: var(--color-surface);
-  --ui-bg-accented: var(--color-surface2);
-
-  /* borders */
-  --ui-border: var(--color-border-subtle);
-
-  /* text tokens */
-  --ui-text: var(--color-text-primary);
-  --ui-text-highlighted: var(--color-text-primary);
-  --ui-text-muted: var(--color-text-secondary);
-  --ui-text-dimmed: var(--color-text-muted);
+  --ui-primary: var(--color-iris);
+  --ui-bg: #fff;
+  --ui-text: var(--color-ink);
+  --ui-text-muted: var(--color-soft);
+  --ui-text-highlighted: var(--color-ink);
+  --ui-border: var(--color-line);
 }
 
-/* If you use color-mode, keep dark consistent */
-.dark {
-  --ui-primary: var(--ui-color-primary-500);
-}
-
-/* Optional: base page background */
-html, body {
-  background: var(--color-bg);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-
-  ::selection{
-    background-color: var(--ui-primary);
-    color: var(--ui-bg);
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: 1.25rem;
+  @variant sm {
+    padding-inline: 2rem;
   }
 }
 
-/* ---------------------------------------------------------------- */
-/* LucidClip craft utilities                                        */
-/* ---------------------------------------------------------------- */
-
-/* Subtle dot grid — used once, in the hero */
-@utility bg-dots {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-  background-size: 26px 26px;
+@utility title-xl {
+  font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.04;
+  overflow-wrap: break-word;
+  letter-spacing: -0.035em;
 }
 
-/* Keyboard shortcut chip */
-@utility kbd {
+@utility title-lg {
+  font-size: clamp(1.875rem, 1.4rem + 1.9vw, 3rem);
+  font-weight: 700;
+  line-height: 1.12;
+  overflow-wrap: break-word;
+  letter-spacing: -0.028em;
+}
+
+@utility btn {
   display: inline-flex;
+  min-height: 3rem;
   align-items: center;
-  gap: 0.125rem;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  padding: 0.125rem 0.4rem;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--color-text-secondary);
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.625rem 1.375rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
+
+  &:active {
+    transform: scale(0.97);
+  }
 }
 
-/* Gradient headline accent — stays on the brand ramp */
-@utility text-gradient-brand {
-  background: linear-gradient(100deg, #c2beff 0%, #9a8fff 45%, #615fff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+@utility btn-iris {
+  background: var(--color-iris);
+  color: #fff;
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-primary-700);
+    }
+  }
+}
+
+@utility btn-white {
+  background: #fff;
+  color: var(--color-ink);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-primary-100);
+    }
+  }
+}
+
+@utility btn-outline {
+  border: 1px solid currentColor;
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
+  }
+}
+
+@utility link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a, button {
+    touch-action: manipulation;
+  }
+
+  ::selection {
+    background: var(--color-iris);
+    color: var(--color-white);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary-400);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
 }

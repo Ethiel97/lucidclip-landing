@@ -1,28 +1,19 @@
 <script setup lang="ts">
 import {landingContent} from '#shared/content/landing'
-import DownloadHero from '~/sections/download/DownloadHero.vue'
-import DownloadPlatforms from '~/sections/download/DownloadPlatforms.vue'
-import DownloadRequirements from '~/sections/download/DownloadRequirements.vue'
-import DownloadInstallation from '~/sections/download/DownloadInstallation.vue'
 
 definePageMeta({layout: 'main-layout'})
 
 const {download} = landingContent
+usePageMeta('Download', 'Download LucidClip, the private clipboard manager, for macOS 12 or later and Windows 10 or later.')
 
-useSeoMeta({
-  title: 'Download — LucidClip',
-  description: download.hero.subheadline,
-  ogTitle: 'Download — LucidClip',
-  ogDescription: download.hero.subheadline,
-  ogType: 'website'
-})
+// Read here, not in the section: the section wakes up late and would ask for it a second time.
+const {data: release} = await useFetch('/api/releases/macos', {default: () => null})
 </script>
 
 <template>
-  <main class="w-full">
-    <DownloadHero/>
-    <DownloadPlatforms/>
-    <DownloadRequirements/>
-    <DownloadInstallation/>
-  </main>
+  <div>
+    <PageHero :title="download.hero.title" :subtitle="download.hero.subheadline"/>
+    <LazyDownloadPlatforms :release="release" hydrate-on-idle/>
+    <LazyDownloadInstallation hydrate-on-visible/>
+  </div>
 </template>
